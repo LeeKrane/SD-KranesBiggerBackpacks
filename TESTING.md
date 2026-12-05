@@ -1,6 +1,6 @@
-# KranesBiggerBackpacks tests
+# SD-KranesBiggerBackpacks tests
 
-Game 0.8.0, Linux Proton, mods enabled: SDCoop, KranesBiggerBackpacks.
+Game 0.8.0, Linux Proton, mods enabled: SDCoop, SD-KranesBiggerBackpacks.
 
 Test bags without owning them: Settings > Gameplay > "Debug Menu Enabled?", bind a key to DEBUG MENU under Controls > Others, spawn the bags there.
 

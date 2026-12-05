@@ -3,7 +3,7 @@ local M = {}
 local ZERO = "0:0:0:0"
 local seen = {}
 
-local function log(m) print("[KranesBiggerBackpacks] " .. m .. "\n") end
+local function log(m) print("[SD-KranesBiggerBackpacks] " .. m .. "\n") end
 local function g4(g) return string.format("%s:%s:%s:%s", g.A, g.B, g.C, g.D) end
 
 local function propName(st, prefix)

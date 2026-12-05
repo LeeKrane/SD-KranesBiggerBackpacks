@@ -29,7 +29,7 @@ local stopped = false
 
 local warned = {}
 
-local function log(m) print("[KranesBiggerBackpacks] " .. m .. "\n") end
+local function log(m) print("[SD-KranesBiggerBackpacks] " .. m .. "\n") end
 
 local function warnOnce(key, m)
     if not warned[key] then warned[key] = true; log(m) end

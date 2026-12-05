@@ -3,7 +3,7 @@ local F_ROWS = "Rows_6_78B4BC5B449017D63758E79844375AE9"
 local F_RUID = "ReplicationUID_23_EB27D09649B6E02591DCA98708B06332"
 local F_ITEMS = "ContainerItems_16_16E3D87B4C0AC5D6C9C861B96B5ABA8B"
 
-local function log(m) print("[KranesBiggerBackpacks][check] " .. m .. "\n") end
+local function log(m) print("[SD-KranesBiggerBackpacks][check] " .. m .. "\n") end
 local function g4(g) return string.format("%s:%s:%s:%s", g.A, g.B, g.C, g.D) end
 
 local function dump()
