@@ -1,0 +1,48 @@
+[size=5][b]Kranes Bigger Backpacks[/b][/size]
+
+Doubles the capacity of all 13 backpacks in SurrounDead. Every grid grows: the main compartment and every pocket. Bags you already own and fill are upgraded in place, and every item stays in its cell. Nothing shrinks and nothing is lost.
+
+[size=4][b]What it does[/b][/size]
+[list]
+[*]All 13 backpacks get about twice the cells. The mod widens first, up to 11 columns in the widest row, then adds rows.
+[*]Existing bags are migrated automatically on the first start. No hotkey and no new game needed.
+[*]Newly found and spawned bags are upgraded the same way.
+[*]Ctrl+F8 logs the equipped bag's size on the client and on the server, for troubleshooting.
+[*]The full before and after sizes of every bag are on the GitHub page (LAYOUTS.md).
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]SurrounDead 0.8.0
+[*]UE4SS 4.0.0. The copy that comes with the SDCoop co-op mod works. Do not run two UE4SS copies.
+[/list]
+
+[size=4][b]Install[/b][/size]
+[list=1]
+[*]Close the game and back up your saves (Saved/SaveGames).
+[*]Unzip the archive into [i]SurrounDead/Binaries/Win64/ue4ss/Mods/[/i]. You should end up with [i]Mods/KranesBiggerBackpacks/enabled.txt[/i] and a [i]Scripts[/i] folder next to it.
+[*]Start the game. The first start upgrades the bags you already have.
+[/list]
+
+[size=4][b]Co-op[/b][/size]
+Every player must install the same version. Only the host upgrades bags that are stored on the server. A short test with the host and one client worked: equipping, filling, dropping and picking up bags, trading bags, and rejoining. Long co-op sessions are not tested yet.
+
+[size=4][b]Uninstall[/b][/size]
+[color=#ff6666][b]Empty all your bags first.[/b][/color] Removing the mod after the bags have grown is not supported, because item positions no longer fit the vanilla grids.
+
+[size=4][b]Tested[/b][/size]
+[list]
+[*]All 13 backpack types, spawned and equipped.
+[*]Bags that already hold items, nested bags (bags inside bags), save, quit and reload.
+[*]Linux (Proton). Not tested on Windows, but the mod only uses UE4SS Lua.
+[/list]
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]Disabling the mod after growth is not supported (see Uninstall).
+[*]Bags are recognised by their grid sizes. A container that is not a backpack but has exactly a vanilla backpack grid (4x5, 4x6 or 5x8) could be changed by mistake. Never seen in play.
+[*]If a migration step fails midway, the mod stops and logs "migration stopped". Restart without saving and restore your backup. An autosave after such a failure could keep the half-done state. Never seen in play.
+[/list]
+
+[size=4][b]Source and license[/b][/size]
+Open source (MIT): https://github.com/LeeKrane/SD-KranesBiggerBackpacks
