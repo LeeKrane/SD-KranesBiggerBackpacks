@@ -2,6 +2,8 @@
 
 UE4SS Lua mod for SurrounDead that doubles the size of all 13 backpacks. Source in `mods/KranesBiggerBackpacks`. Layouts before and after: `LAYOUTS.md`.
 
+![A Laboratory backpack and a Military backpack with the enlarged grids](showcase.jpg)
+
 ## Requirements
 
 SurrounDead 0.8.0 and UE4SS 4.0.0 (the copy bundled with SDCoop works). Works alone and with SDCoop. In co-op every player must run it, same version.
