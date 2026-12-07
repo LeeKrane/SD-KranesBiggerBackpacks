@@ -5,7 +5,7 @@ Doubles the capacity of all 13 backpacks in SurrounDead. Every grid grows: the m
 [size=4][b]What it does[/b][/size]
 [list]
 [*]All 13 backpacks get about twice the cells. The mod widens first, up to 11 columns in the widest row, then adds rows.
-[*]Existing bags are migrated automatically on the first start. No hotkey and no new game needed.
+[*]Existing bags are migrated automatically on the first start, wherever they are: worn, inside other bags, in vehicles, in storage or on the ground. No hotkey and no new game needed.
 [*]Newly found and spawned bags are upgraded the same way.
 [*]Ctrl+F8 logs the equipped bag's size on the client and on the server, for troubleshooting.
 [*]Optional debug log for bug reports: set debug = true in Scripts/config.lua and restart the game.
@@ -29,19 +29,18 @@ Doubles the capacity of all 13 backpacks in SurrounDead. Every grid grows: the m
 Every player must install the same version. Only the host upgrades bags that are stored on the server. A short test with the host and one client worked: equipping, filling, dropping and picking up bags, trading bags, and rejoining. Long co-op sessions are not tested yet.
 
 [size=4][b]Uninstall[/b][/size]
-[color=#ff6666][b]Empty all your bags first.[/b][/color] Removing the mod after the bags have grown is not supported, because item positions no longer fit the vanilla grids.
+[color=#ff6666][b]Empty all your bags first.[/b][/color] Removing the mod after the bags have grown is not supported: the game then shrinks the bags back and deletes the items that no longer fit.
 
 [size=4][b]Tested[/b][/size]
 [list]
 [*]All 13 backpack types, spawned and equipped.
-[*]Bags that already hold items, nested bags (bags inside bags), save, quit and reload.
+[*]Bags that already hold items, nested bags (bags inside bags), bags in a vehicle trunk, save, quit and reload.
 [*]Linux (Proton). Not tested on Windows, but the mod only uses UE4SS Lua.
 [/list]
 
 [size=4][b]Known limits[/b][/size]
 [list]
 [*]Disabling the mod after growth is not supported (see Uninstall).
-[*]Bags are recognised by their grid sizes. A container that is not a backpack but has exactly a vanilla backpack grid (4x5, 4x6 or 5x8) could be changed by mistake. Never seen in play.
 [*]If a migration step fails midway, the mod stops and logs "migration stopped". Restart without saving and restore your backup. An autosave after such a failure could keep the half-done state. Never seen in play.
 [/list]
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## v0.3
+- Bags inside other bags no longer vanish on the first load with the mod.
+- Bags in vehicles, storage and on the ground now get the extra slots too.
 - Optional debug log for bug reports.
 
 ## v0.2

@@ -61,4 +61,50 @@ do
     assert(all:find("[SD-KranesBiggerBackpacks] debug: shown", 1, true), "debug printed when on")
     assert(all:find("[SD-KranesBiggerBackpacks] info", 1, true), "info printed")
 end
+do
+    local regrid = require("regrid")
+    local Z = "0:0:0:0"
+    local function grid(c, r, items)
+        local hosts = {}
+        for i = 0, c * r - 1 do hosts[i] = Z end
+        for _, it in ipairs(items) do
+            for dy = 0, it.h - 1 do for dx = 0, it.w - 1 do hosts[(it.slot // c + dy) * c + it.slot % c + dx] = it.uid end end
+        end
+        return hosts
+    end
+    local items = { { uid = "A", slot = 0, w = 3, h = 4 }, { uid = "B", slot = 3, w = 3, h = 4 }, { uid = "S", slot = 24, w = 3, h = 4 } }
+    local p = assert(regrid.plan(6, 8, grid(6, 8, items), items, 7, 14))
+    assert(p.slots[1] == 0 and p.slots[2] == 3 and p.slots[3] == 28, "slots keep column and row")
+    local want = grid(7, 14, { { uid = "A", slot = 0, w = 3, h = 4 }, { uid = "B", slot = 3, w = 3, h = 4 }, { uid = "S", slot = 28, w = 3, h = 4 } })
+    for i = 0, 7 * 14 - 1 do assert(p.hosts[i] == want[i], "cell " .. i) end
+    assert(p.hosts[98] == nil)
+
+    assert(select(2, regrid.plan(6, 8, grid(6, 8, items), items, 5, 14)) == "target smaller than current")
+    local orphan = grid(6, 8, items); orphan[47] = "X"
+    assert(select(2, regrid.plan(6, 8, orphan, items, 7, 14)) == "orphan cell")
+    local ghost = { { uid = "G", slot = 40, w = 1, h = 1 } }
+    assert(select(2, regrid.plan(6, 8, grid(6, 8, {}), ghost, 7, 14)) == "item without cells")
+    local short = grid(6, 8, items); short[47] = nil
+    assert(select(2, regrid.plan(6, 8, short, items, 7, 14)) == "cells 47 vs 48")
+
+    for bag, L in pairs(layouts) do
+        local m = regrid.targets(L.tree, plan.plan(L.tree))
+        for _, l in ipairs(plan.leaves(L.tree)) do
+            local t = m[l.c .. "x" .. l.r]
+            assert(t, bag .. " " .. l.g .. " has a target")
+            local back = m[t.c .. "x" .. t.r]
+            assert(not back or (back.c == t.c and back.r == t.r), bag .. " target " .. t.c .. "x" .. t.r .. " is another grid's vanilla size")
+        end
+    end
+    local mil = regrid.targets(layouts.SC_MilitaryBackpack.tree, plan.plan(layouts.SC_MilitaryBackpack.tree))
+    assert(mil["5x6"].c == 10 and mil["5x6"].r == 6 and mil["4x2"].c == 8 and mil["4x2"].r == 2)
+end
+for _, f in ipairs({ "main.lua", "migrate.lua" }) do
+    local i = 0
+    for line in io.lines(f) do
+        i = i + 1
+        local rebind = line:match("local%s+[%w_,%s]*%f[%w_]L%f[^%w_]") or line:match("for%s+[%w_,%s]*%f[%w_]L%f[^%w_][%w_,%s]*%sin%s")
+        assert(not rebind or line == 'local L = require("log")', f .. ":" .. i .. " rebinds L, the log module")
+    end
+end
 print("selftest ok")

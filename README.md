@@ -10,7 +10,7 @@ SurrounDead 0.8.0 and UE4SS 4.0.0 (the copy bundled with SDCoop works). Works al
 
 ## What it does
 
-Doubles the total capacity of all 13 backpacks, every grid (main grid and pockets). Widens first, up to 11 columns in the widest row, then adds rows. No grid shrinks.
+Doubles the total capacity of all 13 backpacks, every grid (main grid and pockets). Widens first, up to 11 columns in the widest row, then adds rows. No grid shrinks. Bags are upgraded wherever they are: worn, carried, nested in other bags, in vehicles, in storage and on the ground.
 
 ## Install
 
@@ -20,9 +20,9 @@ Close the game and back up `Saved/SaveGames`. Either unzip a release archive int
 
 - Back up `Saved/SaveGames` before the first start with the mod.
 - Bags that already hold items are migrated in place and keep every item in its cell (tested, see `TESTING.md`).
-- Disabling or removing the mod after bags were grown is not supported: item positions then no longer fit the vanilla grid. Empty all bags first.
-- A bag is changed only if all its grids still have vanilla sizes; otherwise the mod leaves that bag unchanged and logs it. If a migration step fails after the game's expand call, the mod stops and logs `migration stopped`: restart without saving and restore your backup. Problems found before any expand are logged as `SKIP` and the bag is left untouched. Only the host (the instance with authority) migrates bags.
-- Known, untested risks: a non-bag container with a 4x5, 4x6 or 5x8 grid could be mistaken for a bag (bags are matched by grid sizes), and an autosave after a `migration stopped` failure could keep the half-done state. Neither was observed.
+- Disabling or removing the mod after bags were grown is not supported: on the next load the game rebuilds the bags at vanilla size and deletes items that no longer fit. Empty all bags first.
+- A grid is changed only if it still has its vanilla size; otherwise the mod leaves it unchanged and logs `skip`. If a migration step fails after the game's expand call, the mod stops and logs `migration stopped`: restart without saving and restore your backup. Only the host (the instance with authority) migrates bags.
+- Known, untested risk: an autosave after a `migration stopped` failure could keep the half-done state. Not observed.
 
 ## Settings
 
@@ -30,16 +30,20 @@ Close the game and back up `Saved/SaveGames`. Either unzip a release archive int
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `ScanMs` | `2000` | How often, in milliseconds, the mod checks for bags to upgrade |
+| `ScanMs` | `2000` | How often, in milliseconds, the mod re-applies the bag sizes to newly loaded bag screens |
 | `debug` | `false` | Log every step to `UE4SS.log` with the prefix `[SD-KranesBiggerBackpacks] debug:`. Turn on only when reporting a problem. |
 
 ## Status
 
-Tested on Linux (Proton) with all 13 bag types, nested bags, save and restart, and a short co-op session (host plus one client: equip, fill, drop, pick up, rejoin). Long co-op play and the cases listed in `TESTING.md` as untested are not covered.
+Tested on Linux (Proton) with all 13 bag types, nested bags, bags in a vehicle trunk, save and restart, and a short co-op session (host plus one client: equip, fill, drop, pick up, rejoin). Long co-op play and the cases listed in `TESTING.md` as untested are not covered.
 
 ## How it works
 
-At game start the mod writes the new sizes into the bag UI widgets (`NumberOfColumns/Rows`) and the bag data assets (`ContainerDimensions`), from the table in `Scripts/layouts.lua` and the planner in `Scripts/plan.lua`. `Scripts/migrate.lua` then grows the server-side grids of bags in the player's inventory (identified by their grid-size set): it calls the game's expand, rewrites each item's slot number for the new column count, and rebuilds the per-cell occupancy map from the items' footprints, verifying the result. Only vanilla-sized grids are touched. Ctrl+F8 (`check.lua`) logs widget size against server size for the equipped backpack; weapon attachment slots show MISMATCH there and can be ignored.
+At game start the mod writes the new sizes into the bag UI widgets (`NumberOfColumns/Rows`) and the bag data assets (`ContainerDimensions`), from the table in `Scripts/layouts.lua` and the planner in `Scripts/plan.lua`.
+
+Saved player inventory: the game rebuilds every bag grid at the data asset size when it loads the player, and keeps each item's saved slot number. With more columns, items would land in other cells, overlap and be deleted. So, just before that load (`InitNoStartingItems`), `Scripts/migrate.lua` rewrites the saved bag grids to the new size, keeping every item's column and row (`Scripts/regrid.lua`).
+
+Bags anywhere else (vehicles, storage, the ground): a few seconds after a load, and then every 15 seconds for containers not yet checked, `migrate.lua` grows each vanilla-sized bag grid with the game's own expand call, moves each item back to its column and row, rebuilds the per-cell occupancy map and verifies it. Bags are identified by their data asset. Ctrl+F8 (`check.lua`) logs widget size against server size for the equipped backpack; weapon attachment slots show MISMATCH there and can be ignored.
 
 ## Tests
 
