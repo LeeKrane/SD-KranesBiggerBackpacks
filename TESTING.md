@@ -27,8 +27,9 @@ Current design: bags are identified by their data asset. Before the player load,
 | Co-op: client with a bag that held items before the migration, other bag types, longer play | not tested |
 | Failed migration followed by an autosave could persist a half-done bag | not tested, accepted risk |
 | Disabling the mod after bags were grown | not supported: empty all bags first |
-| v0.3, save from v0.2 or vanilla: Coyote holding 2 Military and 1 Small Survival bag, in the player inventory and in a buggy trunk, first load | passed: all 4 bags kept with contents, Small Survival at the same column and row, trunk bags grown about 12 s after load |
+| v0.3, save from v0.2 or vanilla: Coyote holding 2 Military and 1 Small Survival bag, in the player inventory and in a buggy trunk, first load | passed: all 4 bags kept with contents, Small Survival at the same column and row, trunk bags grown about 12 s after load; repeated 3 times, once with the inventory opened during the migration |
 | v0.3: save after that migration, restart, reload | passed (same run): no second resize, all bags and items kept |
-| v0.3: open the inventory after migration | passed (same run) |
+| v0.3: open the inventory after migration and keep it open for 3 minutes | passed (same run) |
+| v0.3: first load repeated with the final build | passed: all bags kept, trunk bags grown, no `error:` lines in `UE4SS.log` |
 | v0.3: co-op client restoring its own inventory (`SERVER_LoadSaveDataFromClientSide`) | not tested |
 | `debug = true` writes `debug:` lines to `UE4SS.log`; `false` writes none | passed (same run) |
