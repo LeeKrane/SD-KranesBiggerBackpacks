@@ -44,4 +44,21 @@ assert(widthOf("SC_AliceBackpack", false) == 6 and widthOf("SC_AliceBackpack", t
 assert(widthOf("SC_DuffleBag", true) == 10 and widthOf("SC_SchoolBackpack", true) == 8)
 assert(tl[1].c == 7 and tl[1].r == 9 and tl[2].c == 7 and tl[2].r == 5 and tl[3].c == 2 and tl[3].r == 6 and tl[4].c == 2 and tl[4].r == 4)
 assert(plan.isPlanned(hk.tree, plan.plan(hk.tree), asList({ 7.0, 10.0 }, { 2.0, 4.0 }, { 2.0, 4.0 }, { 2.0, 4.0 })))
+
+do
+    assert(require("config").debug == false, "debug off by default")
+    local log = require("log")
+    local out, realPrint = {}, print
+    print = function(s) out[#out + 1] = s end
+    log.debug("hidden")
+    log.verbose = true
+    log.debug("shown")
+    log.info("info")
+    log.verbose = false
+    print = realPrint
+    local all = table.concat(out)
+    assert(not all:find("hidden", 1, true), "debug quiet when off")
+    assert(all:find("[SD-KranesBiggerBackpacks] debug: shown", 1, true), "debug printed when on")
+    assert(all:find("[SD-KranesBiggerBackpacks] info", 1, true), "info printed")
+end
 print("selftest ok")

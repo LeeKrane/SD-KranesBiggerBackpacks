@@ -24,6 +24,15 @@ Close the game and back up `Saved/SaveGames`. Either unzip a release archive int
 - A bag is changed only if all its grids still have vanilla sizes; otherwise the mod leaves that bag unchanged and logs it. If a migration step fails after the game's expand call, the mod stops and logs `migration stopped`: restart without saving and restore your backup. Problems found before any expand are logged as `SKIP` and the bag is left untouched. Only the host (the instance with authority) migrates bags.
 - Known, untested risks: a non-bag container with a 4x5, 4x6 or 5x8 grid could be mistaken for a bag (bags are matched by grid sizes), and an autosave after a `migration stopped` failure could keep the half-done state. Neither was observed.
 
+## Settings
+
+`Scripts/config.lua`. Restart the game after a change.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ScanMs` | `2000` | How often, in milliseconds, the mod checks for bags to upgrade |
+| `debug` | `false` | Log every step to `UE4SS.log` with the prefix `[SD-KranesBiggerBackpacks] debug:`. Turn on only when reporting a problem. |
+
 ## Status
 
 Tested on Linux (Proton) with all 13 bag types, nested bags, save and restart, and a short co-op session (host plus one client: equip, fill, drop, pick up, rejoin). Long co-op play and the cases listed in `TESTING.md` as untested are not covered.

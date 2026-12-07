@@ -3,7 +3,8 @@ local M = {}
 local ZERO = "0:0:0:0"
 local seen = {}
 
-local function log(m) print("[SD-KranesBiggerBackpacks] " .. m .. "\n") end
+local L = require("log")
+local log = L.info
 local function g4(g) return string.format("%s:%s:%s:%s", g.A, g.B, g.C, g.D) end
 
 local function propName(st, prefix)
@@ -153,7 +154,11 @@ function M.run(sigs)
                             if okAll then
                                 table.sort(dims)
                                 local sig = sigs[table.concat(dims, ",")]
-                                if sig then todo[#todo + 1] = { sig = sig, js = js, dims = dims0 } end
+                                if sig then
+                                    todo[#todo + 1] = { sig = sig, js = js, dims = dims0 }
+                                    local ck = "c" .. sig.bag .. table.concat(dims0, ",")
+                                    if not seen[ck] then seen[ck] = true; L.debug("candidate " .. sig.bag .. " grids " .. table.concat(dims0, ",")) end
+                                end
                             end
                         end
                     end

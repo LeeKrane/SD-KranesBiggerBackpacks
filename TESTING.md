@@ -26,3 +26,4 @@ Current design: the mod identifies each bag by the set of its grid sizes, expand
 | Bags matched only by grid-size set: a non-bag container with a 4x5, 4x6 or 5x8 grid could match | not tested, accepted risk |
 | Failed migration followed by an autosave could persist a half-done bag | not tested, accepted risk |
 | Disabling the mod after bags were grown | not supported: empty all bags first |
+| `debug = true` writes `debug:` lines to `UE4SS.log`; `false` writes none | not tested |

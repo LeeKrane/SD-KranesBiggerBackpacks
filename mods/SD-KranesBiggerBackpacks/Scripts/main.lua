@@ -1,6 +1,8 @@
 local plan = require("plan")
 local layouts = require("layouts")
 local cfg = require("config")
+local L = require("log")
+L.verbose = cfg.debug == true
 
 local ASSET = "/Game/Inventory/Widgets/Equipment/Backpacks/"
 local CLASS = "/Game/JigSInventory/Jigsaw/Widgets/JSIContainer.JSIContainer_C"
@@ -29,7 +31,7 @@ local stopped = false
 
 local warned = {}
 
-local function log(m) print("[SD-KranesBiggerBackpacks] " .. m .. "\n") end
+local log = L.info
 
 local function warnOnce(key, m)
     if not warned[key] then warned[key] = true; log(m) end
@@ -100,7 +102,8 @@ local function scan(withMigrate)
 end
 
 NotifyOnNewObject(CLASS, function(w)
-    if w:GetFullName():find(ASSET, 1, true) then guarded(scan) end
+    local name = w:GetFullName()
+    if name:find(ASSET, 1, true) then L.debug("new bag widget " .. name); guarded(scan) end
 end)
 
 LoopAsync(cfg.ScanMs, function()
@@ -109,4 +112,4 @@ LoopAsync(cfg.ScanMs, function()
 end)
 
 pcall(require, "check")
-log("loaded")
+log("loaded" .. (L.verbose and ", debug logging on" or ""))
