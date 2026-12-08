@@ -39,7 +39,7 @@ local function dump()
     log("grids checked: " .. n)
 end
 
-RegisterKeyBind(Key.F8, { ModifierKey.CONTROL }, function()
-    ExecuteInGameThread(function() local ok, e = pcall(dump); if not ok then log("error: " .. tostring(e)) end end)
-end)
+local function dumpGuarded() local ok, e = pcall(dump); if not ok then log("error: " .. tostring(e)) end end
+local function onDumpKey() ExecuteInGameThread(dumpGuarded) end
+RegisterKeyBind(Key.F8, { ModifierKey.CONTROL }, onDumpKey)
 

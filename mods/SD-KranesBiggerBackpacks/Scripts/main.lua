@@ -125,26 +125,30 @@ local function remapLoad(arrays)
 end
 
 local JIG = "/Game/JigSInventory/Jigsaw/Components/BP_JigComponent.BP_JigComponent_C"
-local hooked = false
+local hooked, hookedInit, hookedClient = false, false, false
+
+local function onInitNoStartingItems(ctx)
+    guarded(function()
+        local cp = ctx:get()
+        local o = cp:GetOwner()
+        if not (o and o:IsValid() and o:GetFullName():find("BP_PlayerCharacter_C", 1, true)) then return end
+        local arrays = { cp = cp }
+        for _, s in ipairs(FindAllOf("Save_Player_C") or {}) do
+            if s:IsValid() then arrays[#arrays + 1] = s.MainJigContainers end
+        end
+        remapLoad(arrays)
+    end)
+end
+
+local function onLoadFromClient(ctx, conts)
+    guarded(function() remapLoad({ cp = ctx:get(), conts:get() }) end)
+end
 
 local function hookLoad()
     if hooked then return end
-    local ok1 = pcall(RegisterHook, JIG .. ":InitNoStartingItems", function(ctx)
-        guarded(function()
-            local cp = ctx:get()
-            local o = cp:GetOwner()
-            if not (o and o:IsValid() and o:GetFullName():find("BP_PlayerCharacter_C", 1, true)) then return end
-            local arrays = { cp = cp }
-            for _, s in ipairs(FindAllOf("Save_Player_C") or {}) do
-                if s:IsValid() then arrays[#arrays + 1] = s.MainJigContainers end
-            end
-            remapLoad(arrays)
-        end)
-    end)
-    local ok2 = pcall(RegisterHook, JIG .. ":SERVER_LoadSaveDataFromClientSide", function(ctx, conts)
-        guarded(function() remapLoad({ cp = ctx:get(), conts:get() }) end)
-    end)
-    hooked = ok1 and ok2
+    if not hookedInit then hookedInit = pcall(RegisterHook, JIG .. ":InitNoStartingItems", onInitNoStartingItems) end
+    if not hookedClient then hookedClient = pcall(RegisterHook, JIG .. ":SERVER_LoadSaveDataFromClientSide", onLoadFromClient) end
+    hooked = hookedInit and hookedClient
     if hooked then L.debug("load hooks registered") end
 end
 
@@ -153,21 +157,12 @@ NotifyOnNewObject(CLASS, function(w)
     if type(name) == "string" and name:find(ASSET, 1, true) then L.debug("new bag widget " .. name); guarded(scan) end
 end)
 
-LoopAsync(cfg.ScanMs, function()
-    ExecuteInGameThread(function() guarded(scan); guarded(hookLoad) end)
-    return false
-end)
+local function scanTick() guarded(scan); guarded(hookLoad) end
+LoopInGameThreadWithDelay(cfg.ScanMs, scanTick)
 
 local st = { added = {} }
 local pawns = {}
 local jig
-pcall(NotifyOnNewObject, "/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C", function(o)
-    pawns[#pawns + 1] = o
-end)
-
-local watch = pcall(NotifyOnNewObject, JIG, function(o)
-    st.added[#st.added + 1] = o
-end)
 
 if not pcall(RegisterLoadMapPreHook, function()
     st, pawns, jig = { added = {} }, {}, nil
@@ -175,22 +170,22 @@ end) then
     log("load-map hook unavailable, loading another save can crash")
 end
 
-LoopAsync(250, function()
-    ExecuteInGameThread(function()
-        if stopped then return end
-        if #pawns > 0 and not jig then
-            local ok, c = pcall(function()
-                local c = StaticFindObject(JIG)
-                return c and c:IsValid() and c or nil
-            end)
-            if ok and c then jig = c else pawns = {} end
-        end
-        local ok, r = pcall(migrate.step, { state = st, watch = watch, pawns = pawns, jig = jig, bags = bags, debug = L.verbose })
-        if not ok then warnOnce("step" .. tostring(r), "error: " .. tostring(r))
-        elseif r == "stop" then stopped = true; log("migration stopped: restart the game and restore your save") end
-    end)
-    return stopped
-end)
+local function migrateTick()
+    if stopped then return end
+    if #pawns == 0 then pawns = FindAllOf("BP_PlayerCharacter_C") or {} end
+    if #pawns > 0 and not jig then
+        local ok, c = pcall(function()
+            local c = StaticFindObject(JIG)
+            return c and c:IsValid() and c or nil
+        end)
+        if ok and c then jig = c else pawns = {} end
+    end
+    local ok, r = pcall(migrate.step, { state = st, watch = false, pawns = pawns, jig = jig, bags = bags, debug = L.verbose })
+    if not ok then warnOnce("step" .. tostring(r), "error: " .. tostring(r))
+    elseif r == "stop" then stopped = true; log("migration stopped: restart the game and restore your save") end
+end
+
+LoopInGameThreadWithDelay(250, migrateTick)
 
 pcall(require, "check")
 log("loaded" .. (L.verbose and ", debug logging on" or ""))

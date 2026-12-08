@@ -107,4 +107,13 @@ for _, f in ipairs({ "main.lua", "migrate.lua" }) do
         assert(not rebind or line == 'local L = require("log")', f .. ":" .. i .. " rebinds L, the log module")
     end
 end
+for _, n in ipairs({ "main.lua", "check.lua" }) do
+    local f = assert(io.open(n, "rb"))
+    local s = f:read("*a")
+    f:close()
+    for _, p in ipairs({ "LoopAsync", "ExecuteWithDelay", "ExecuteInGameThread%(%s*function" }) do
+        assert(not s:find(p), n .. " runs Lua off the game thread or passes an inline callback: " .. p)
+    end
+end
+
 print("selftest ok")
